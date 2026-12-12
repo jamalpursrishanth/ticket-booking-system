@@ -6,16 +6,19 @@ spring:
     password: ${DB_PASSWORD:ticketing}
   jpa:
     hibernate:
-      ddl-auto: update   # switch to Flyway migrations for production
+      ddl-auto: update
     open-in-view: false
+
 booking:
   hold-minutes: 10
+
 management:
   endpoints:
     web:
       exposure:
         include: health,info
+
 app:
   jwt:
-secret: ${JWT_SECRET}
+    secret: ${JWT_SECRET}
     expiration-ms: 86400000
