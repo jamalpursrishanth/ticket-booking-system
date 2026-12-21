@@ -35,7 +35,7 @@ api(`/events/${id}`).then(setEvent).catch((e) => setError(e.message));
   if (error && !event) return <p className="error">{error}</p>;
   if (!event) return <p>Loading…</p>;
 
-  const open = event.status === 'ACTIVE' && event.availableTickets > 0;
+  const open = Date.parse(event.startsAt) > Date.now() && event.status === 'ACTIVE' && event.availableTickets > 0;
   const maxQty = Math.min(10, event.availableTickets);
 
   return (

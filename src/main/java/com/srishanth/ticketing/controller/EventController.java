@@ -23,6 +23,8 @@ public class EventController {
     public Page<Event> list(@RequestParam(required = false) String q,
                             @RequestParam(defaultValue = "0") int page,
                             @RequestParam(defaultValue = "10") int size) {
+        if (page < 0 || size < 1)
+            throw new org.springframework.web.server.ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid pagination");
         return service.list(q, page, size);
     }
 

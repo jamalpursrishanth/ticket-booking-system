@@ -46,6 +46,9 @@ public class BookingService {
         if (event.getStatus() != Event.EventStatus.ACTIVE)
             throw new ConflictException("Event is not open for booking");
 
+        if (!event.getStartsAt().isAfter(Instant.now()))
+            throw new ConflictException("Event has already started");
+
         if (event.getAvailableTickets() < req.quantity())
             throw new ConflictException(
                     "Only " + event.getAvailableTickets() + " tickets left");
@@ -68,7 +71,7 @@ public class BookingService {
     @Transactional
     public BookingResponse confirm(Long id, String customerEmail) {
 
-        Booking booking = findEntity(id);
+        Booking booking = lockBooking(id);
         verifyOwner(booking, customerEmail);
 
         if (booking.getStatus() != BookingStatus.PENDING)
@@ -77,6 +80,9 @@ public class BookingService {
         if (booking.getExpiresAt().isBefore(Instant.now()))
             throw new ConflictException("Booking hold has expired");
 
+        Event event = events.findByIdForUpdate(booking.getEvent().getId()).orElseThrow();
+        if (event.getStatus() != Event.EventStatus.ACTIVE || !event.getStartsAt().isAfter(Instant.now()))
+            throw new ConflictException("Event is no longer open");
         booking.setStatus(BookingStatus.CONFIRMED);
         return BookingResponse.from(booking);
     }
@@ -84,7 +90,7 @@ public class BookingService {
     @Transactional
     public BookingResponse cancel(Long id, String customerEmail) {
 
-        Booking booking = findEntity(id);
+        Booking booking = lockBooking(id);
         verifyOwner(booking, customerEmail);
 
         if (booking.getStatus() == BookingStatus.CANCELLED
@@ -99,7 +105,7 @@ public class BookingService {
     @Transactional
     public void expire(Long id) {
 
-        Booking booking = findEntity(id);
+        Booking booking = lockBooking(id);
 
         if (booking.getStatus() != BookingStatus.PENDING)
             return;
@@ -119,7 +125,7 @@ public class BookingService {
 
     @Transactional(readOnly = true)
     public java.util.List<BookingResponse> listMine(String customerEmail) {
-        return bookings.findByCustomerEmailIgnoreCaseOrderByCreatedAtDesc(customerEmail)
+        return bookings.findByCustomerEmailOrderByCreatedAtDesc(customerEmail)
                 .stream()
                 .map(BookingResponse::from)
                 .toList();
@@ -127,7 +133,7 @@ public class BookingService {
 
     private void verifyOwner(Booking booking, String customerEmail) {
 
-        if (!booking.getCustomerEmail().equalsIgnoreCase(customerEmail)) {
+        if (!booking.getCustomerEmail().equals(customerEmail)) {
             throw new AccessDeniedException(
                     "You are not allowed to access this booking");
         }
@@ -140,6 +146,11 @@ public class BookingService {
 
         event.setAvailableTickets(
                 event.getAvailableTickets() + booking.getQuantity());
+    }
+
+    private Booking lockBooking(Long id) {
+        return bookings.findByIdForUpdate(id)
+                .orElseThrow(() -> new NotFoundException("Booking " + id + " not found"));
     }
 
     private Booking findEntity(Long id) {

@@ -1,6 +1,8 @@
 
 # Java / Maven
 target/
+*.zip
+.vercel/
 
 # IDE files
 .idea/
