@@ -28,6 +28,7 @@ public class AuthService {
         this.jwtService = jwtService;
     }
 
+    @org.springframework.transaction.annotation.Transactional
     public AuthResponse register(RegisterRequest request) {
 
         if (userRepository.existsByEmail(request.getEmail())) {

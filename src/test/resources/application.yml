@@ -3,11 +3,12 @@ spring:
     url: jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1
     driver-class-name: org.h2.Driver
   jpa:
+    open-in-view: false
     hibernate:
       ddl-auto: create-drop
 booking:
   hold-minutes: 10
 app:
   jwt:
-    secret: test-secret-key-for-jwt-testing-12345678901234567890
+    secret: MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTIzNDU2Nzg5MDE=
     expiration-ms: 86400000

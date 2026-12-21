@@ -1,4 +1,4 @@
-const BASE = import.meta.env.VITE_API_URL || '';
+const BASE = (import.meta.env?.VITE_API_URL || '').trim().replace(/\/+$/, '');
 
 export function getSession() {
   try { return JSON.parse(localStorage.getItem('session')); } catch { return null; }

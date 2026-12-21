@@ -39,7 +39,7 @@ public class EventService {
 
     @Transactional
     public void cancel(Long id) {
-        Event e = get(id);
+        Event e = events.findByIdForUpdate(id).orElseThrow(() -> new NotFoundException("Event " + id + " not found"));
         e.setStatus(Event.EventStatus.CANCELLED);
     }
 }

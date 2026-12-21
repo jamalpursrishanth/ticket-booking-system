@@ -70,6 +70,8 @@ Spring Boot REST API (localhost:8080)
      PostgreSQL 16
 ```
 
+See [deployment and testing](DEPLOY.md) before publishing.
+
 ## Getting started
 
 ### Prerequisites
@@ -89,7 +91,7 @@ cd <YOUR_REPOSITORY>
 
 ### 2. Start the backend and database
 
-Start Docker Desktop, then run this from the project root:
+Copy .env.example to .env. Fill in both password fields with the same random password and set JWT_SECRET using the instructions in DEPLOY.md. Start Docker Desktop, then run this from the project root:
 
 ```bash
 docker compose up --build
@@ -109,7 +111,7 @@ Open another terminal:
 
 ```bash
 cd frontend
-npm install
+npm ci
 npm run dev
 ```
 
@@ -148,11 +150,11 @@ Base path:
 
 | Method | Endpoint | Purpose | Access |
 |---|---|---|---|
-| `GET` | `/events` | List events | As configured by security |
-| `GET` | `/events?q=Java&page=0&size=10` | Search and paginate events | As configured by security |
-| `GET` | `/events/{id}` | Get event details | As configured by security |
+| `GET` | `/events` | List events | Public |
+| `GET` | `/events?q=Java&page=0&size=10` | Search and paginate events | Public |
+| `GET` | `/events/{id}` | Get event details | Public |
 | `POST` | `/events` | Create an event | ADMIN |
-| `DELETE` | `/events/{id}` | Cancel an event | Check backend security configuration |
+| `DELETE` | `/events/{id}` | Cancel an event | ADMIN |
 
 Example event request:
 

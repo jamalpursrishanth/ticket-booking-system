@@ -84,6 +84,7 @@ public class SecurityConfig {
     "/api/v1/events/**"
 ).hasRole("ADMIN")
 
+    .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/v1/events", "/api/v1/events/**").permitAll()
     .anyRequest().authenticated()
 )
 .exceptionHandling(exception -> exception
