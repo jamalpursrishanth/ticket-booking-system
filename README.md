@@ -2,22 +2,27 @@
 
 A full-stack ticket booking application built with **Java 17, Spring Boot, Spring Security, JWT, PostgreSQL, React, and Vite**. Customers can browse events and reserve tickets, while administrators can create and manage events.
 
-## Screenshots
+## Ticket booking walkthrough
 
-### Event listing
-![Event listing](screenshots/events-list.webp)
+### Browse events and check availability
 
-### Event details and ticket reservation
-![Event details](screenshots/event-details.webp)
+![Event listings with dates, ticket prices, and remaining capacity](screenshots/events-list.webp)
 
-### My bookings
-![My bookings](screenshots/my-bookings.webp)
+### Choose a ticket quantity
 
-### Booking details and temporary hold
-![Booking details](screenshots/booking-details.webp)
+![Event details with a quantity selector and Reserve tickets button](screenshots/event-details.webp)
 
-### Swagger / OpenAPI documentation
-![Swagger API documentation](screenshots/swagger-api.webp)
+### Confirm or cancel a reservation
+
+![Pending booking for Java Tech Fest 2027 with a countdown, mock payment button, and cancel option](screenshots/booking-details.webp)
+
+### Review your bookings
+
+![My bookings page showing ticket quantities and booking statuses](screenshots/my-bookings.webp)
+
+### Explore the API in Swagger UI
+
+![Swagger UI listing the ticket booking API endpoints](screenshots/swagger-api.webp)
 
 ## Features
 
