@@ -6,6 +6,16 @@ jobs:
   backend:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: ticketing
+          POSTGRES_USER: ticketing
+          POSTGRES_PASSWORD: ci-only
+        ports:
+          - 5432:5432
+        options: --health-cmd "pg_isready -U ticketing" --health-interval 5s --health-timeout 5s --health-retries 12
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -14,6 +24,35 @@ jobs:
           java-version: '17'
           cache: maven
       - run: mvn -B clean verify
+      - name: Exercise the packaged server against PostgreSQL
+        env:
+          DB_PASSWORD: ci-only
+          DB_URL: jdbc:postgresql://localhost:5432/ticketing
+          DB_USER: ticketing
+          PORT: 8091
+          CORS_ALLOWED_ORIGINS: https://ticket-booking-system-rho-lemon.vercel.app
+        run: |
+          set -euo pipefail
+          export JWT_SECRET="$(openssl rand -base64 48)"
+          java -jar target/*.jar > "$RUNNER_TEMP/api.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          base=http://localhost:8091
+          curl -fsS --retry 20 --retry-delay 3 --retry-all-errors "$base/actuator/health" | jq -e '.status == "UP"'
+          api="$base/api/v1"
+          credentials='{"email":"buyer@example.com","password":"ci-only-password"}'
+          curl -fsS "$api/auth/register" --json "$credentials" | jq -e '.role == "CUSTOMER"'
+          token=$(curl -fsS "$api/auth/login" --json "$credentials" | jq -er .token)
+          auth="Authorization: Bearer $token"
+          curl -fsS "$api/events?q=test" -H "Origin: $CORS_ALLOWED_ORIGINS" | jq -e '.content == []'
+          curl -fsS "$api/bookings/me" -H "$auth" | jq -e '. == []'
+      - name: Test reservation concurrency on PostgreSQL
+        env:
+          SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/ticketing
+          SPRING_DATASOURCE_USERNAME: ticketing
+          SPRING_DATASOURCE_PASSWORD: ci-only
+          SPRING_DATASOURCE_DRIVER_CLASS_NAME: org.postgresql.Driver
+        run: mvn -B -Dtest=BookingConcurrencyTest test
   frontend:
     runs-on: ubuntu-latest
     timeout-minutes: 10
